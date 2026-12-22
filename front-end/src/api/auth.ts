@@ -42,6 +42,8 @@ export async function fetchGetUserInfo() {
   localStorage.setItem(USER_KEY, JSON.stringify(user))
   return {
     userId: me.userId,
+    username: me.username,
+    realName: me.realName,
     userName: me.realName || me.username,
     roles: me.roles || [],
     permissions: me.permissions || [],

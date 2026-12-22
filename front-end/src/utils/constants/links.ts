@@ -6,11 +6,11 @@
  * @author Art Design Pro Team
  */
 export const WEB_LINKS = {
-  // Github 主页
-  GITHUB_HOME: 'https://github.com/Daymychen/art-design-pro',
+  // 项目作者 GitHub 主页
+  GITHUB_HOME: 'https://github.com/TristanDeans',
 
-  // 项目 Github 主页
-  GITHUB: 'https://github.com/Daymychen/art-design-pro',
+  // 链枢项目 GitHub 仓库
+  GITHUB: 'https://github.com/TristanDeans/supply-chain-intelligent-collab',
 
   // 个人博客
   BLOG: 'https://www.artd.pro',

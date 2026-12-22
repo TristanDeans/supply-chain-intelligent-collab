@@ -23,40 +23,40 @@ export const headerBarConfig: HeaderBarFeatureConfig = {
     description: '页面刷新按钮'
   },
   fastEnter: {
-    enabled: true,
-    description: '快速入口功能，提供常用应用和链接的快速访问'
+    enabled: false,
+    description: '模板自带快速入口，链枢不使用'
   },
   breadcrumb: {
     enabled: true,
     description: '面包屑导航，显示当前页面路径'
   },
   globalSearch: {
-    enabled: true,
-    description: '全局搜索功能，支持快捷键 Ctrl+K 或 Cmd+K'
+    enabled: false,
+    description: '模板全局搜索（Ctrl+K），链枢不使用'
   },
   fullscreen: {
-    enabled: true,
-    description: '全屏切换功能'
+    enabled: false,
+    description: '全屏切换按钮，链枢顶部栏不显示'
   },
   notification: {
-    enabled: true,
-    description: '通知中心，显示系统通知和消息'
+    enabled: false,
+    description: '模板演示通知铃铛，链枢业务通知在「通知记录」中'
   },
   chat: {
-    enabled: true,
-    description: '聊天功能，提供实时沟通'
+    enabled: false,
+    description: '模板演示聊天窗口，链枢业务入口为「AI 助手」'
   },
   language: {
-    enabled: true,
-    description: '多语言切换功能'
+    enabled: false,
+    description: '多语言切换，链枢仅使用中文界面'
   },
   settings: {
-    enabled: true,
-    description: '系统设置面板'
+    enabled: false,
+    description: '模板主题设置面板，链枢不使用'
   },
   themeToggle: {
-    enabled: true,
-    description: '主题切换功能（明暗主题）'
+    enabled: false,
+    description: '模板明暗主题切换，链枢不使用'
   }
 }
 

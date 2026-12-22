@@ -34,6 +34,12 @@ export const workbenchRoutes: AppRouteRecord = {
       name: 'TodoList',
       component: '/linkshu/todo/TodoList',
       meta: { title: '我的待办', icon: 'ri:list-check-2', perms: PERM_DEMAND } as any
+    },
+    {
+      path: 'profile',
+      name: 'UserProfile',
+      component: '/linkshu/Profile',
+      meta: { title: '个人中心', icon: 'ri:user-3-line', isHide: true } as any
     }
   ]
 }
