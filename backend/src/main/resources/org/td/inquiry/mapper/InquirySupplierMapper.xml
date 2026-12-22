@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.td.inquiry.mapper.InquirySupplierMapper">
+
+    <sql id="whereSql">
+        <where>
+            <if test="inquiryId != null">
+                and inquiry_id = #{inquiryId}
+            </if>
+        </where>
+    </sql>
+
+    <insert id="save" parameterType="InquirySupplier">
+        insert into inquiry_supplier(id, inquiry_id, supplier_id, send_status, sent_at,
+                                     retry_count, last_error, responded_at)
+        values(#{id}, #{inquiryId}, #{supplierId}, #{sendStatus}, #{sentAt},
+               #{retryCount}, #{lastError}, #{respondedAt})
+    </insert>
+
+    <delete id="remove" parameterType="java.lang.Long">
+        delete from inquiry_supplier where id = #{id}
+    </delete>
+
+    <update id="update" parameterType="InquirySupplier">
+        update inquiry_supplier
+        set send_status = #{sendStatus},
+            sent_at = #{sentAt},
+            retry_count = #{retryCount},
+            last_error = #{lastError},
+            responded_at = #{respondedAt}
+        where id = #{id}
+    </update>
+
+    <select id="loadById" parameterType="java.lang.Long" resultType="InquirySupplier">
+        select * from inquiry_supplier where id = #{id}
+    </select>
+
+    <select id="loadAll" resultType="InquirySupplier">
+        select * from inquiry_supplier order by id
+    </select>
+
+    <select id="queryData" parameterType="BaseQuery" resultType="InquirySupplier">
+        select * from inquiry_supplier
+        <include refid="whereSql"/>
+        order by id
+        limit #{start}, #{pageSize}
+    </select>
+
+    <select id="queryCount" parameterType="BaseQuery" resultType="int">
+        select count(*) from inquiry_supplier
+        <include refid="whereSql"/>
+    </select>
+
+    <select id="listByInquiryId" parameterType="java.lang.Long" resultType="InquirySupplier">
+        select * from inquiry_supplier where inquiry_id = #{inquiryId} order by id
+    </select>
+
+    <select id="loadByInquiryAndSupplier" resultType="InquirySupplier">
+        select * from inquiry_supplier
+        where inquiry_id = #{inquiryId} and supplier_id = #{supplierId}
+        limit 1
+    </select>
+
+    <update id="updateSendStatus">
+        update inquiry_supplier
+        set send_status = #{sendStatus},
+            sent_at = case when #{sentAt} is null then sent_at else #{sentAt} end,
+            last_error = #{lastError},
+            retry_count = #{retryCount}
+        where id = #{id}
+    </update>
+
+    <update id="markResponded">
+        update inquiry_supplier
+        set responded_at = case when responded_at is null then #{respondedAt} else responded_at end
+        where id = #{id}
+    </update>
+
+    <select id="listRetryable" parameterType="int" resultType="InquirySupplier">
+        select * from inquiry_supplier
+        where send_status = 'FAILED' and retry_count &lt; 3
+        order by updated_at
+        limit #{limit}
+    </select>
+</mapper>

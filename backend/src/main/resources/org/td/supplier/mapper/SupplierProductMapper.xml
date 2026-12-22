@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.td.supplier.mapper.SupplierProductMapper">
+
+    <sql id="whereSql">
+        <where>
+            deleted = 0
+            <if test="keyword != null and keyword != ''">
+                and (material_name like concat('%', #{keyword}, '%') or spec like concat('%', #{keyword}, '%'))
+            </if>
+        </where>
+    </sql>
+
+    <insert id="save" parameterType="SupplierProduct">
+        insert into supplier_product(id, supplier_id, category_id, material_name, spec, craft, capacity,
+                                     moq, unit, ref_price, lead_time_days, status, deleted)
+        values(#{id}, #{supplierId}, #{categoryId}, #{materialName}, #{spec}, #{craft}, #{capacity},
+               #{moq}, #{unit}, #{refPrice}, #{leadTimeDays}, #{status}, 0)
+    </insert>
+
+    <update id="remove" parameterType="java.lang.Long">
+        update supplier_product set deleted = 1 where id = #{id}
+    </update>
+
+    <update id="update" parameterType="SupplierProduct">
+        update supplier_product
+        set category_id = #{categoryId},
+            material_name = #{materialName},
+            spec = #{spec},
+            craft = #{craft},
+            capacity = #{capacity},
+            moq = #{moq},
+            unit = #{unit},
+            ref_price = #{refPrice},
+            lead_time_days = #{leadTimeDays},
+            status = #{status}
+        where id = #{id}
+    </update>
+
+    <select id="loadById" parameterType="java.lang.Long" resultType="SupplierProduct">
+        select * from supplier_product where id = #{id} and deleted = 0
+    </select>
+
+    <select id="loadAll" resultType="SupplierProduct">
+        select * from supplier_product where deleted = 0 order by id
+    </select>
+
+    <select id="queryData" parameterType="BaseQuery" resultType="SupplierProduct">
+        select * from supplier_product
+        <include refid="whereSql"/>
+        order by id desc
+        limit #{start}, #{pageSize}
+    </select>
+
+    <select id="queryCount" parameterType="BaseQuery" resultType="int">
+        select count(*) from supplier_product
+        <include refid="whereSql"/>
+    </select>
+
+    <select id="listBySupplierId" parameterType="java.lang.Long" resultType="SupplierProduct">
+        select * from supplier_product where supplier_id = #{supplierId} and deleted = 0 order by id
+    </select>
+
+    <update id="removeBySupplierId" parameterType="java.lang.Long">
+        update supplier_product set deleted = 1 where supplier_id = #{supplierId}
+    </update>
+
+    <select id="listWithCategoryBySupplierIds" resultType="org.td.supplier.dto.SupplierProductVO">
+        select p.id, p.supplier_id, p.category_id,
+               c.code as category_code, c.name as category_name,
+               p.material_name, p.spec, p.craft, p.capacity,
+               p.moq, p.unit, p.ref_price, p.lead_time_days
+        from supplier_product p
+        left join category c on c.id = p.category_id
+        where p.deleted = 0 and p.supplier_id in
+        <foreach item="id" collection="ids" open="(" separator="," close=")">#{id}</foreach>
+        order by p.supplier_id, p.id
+    </select>
+</mapper>

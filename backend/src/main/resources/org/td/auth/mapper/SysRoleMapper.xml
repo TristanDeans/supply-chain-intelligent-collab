@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.td.auth.mapper.SysRoleMapper">
+
+    <sql id="whereSql">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                and (code like concat('%', #{keyword}, '%') or name like concat('%', #{keyword}, '%'))
+            </if>
+            <if test="code != null and code != ''">
+                and code = #{code}
+            </if>
+        </where>
+    </sql>
+
+    <insert id="save" parameterType="SysRole">
+        insert into sys_role(id, code, name, description)
+        values(#{id}, #{code}, #{name}, #{description})
+    </insert>
+
+    <delete id="remove" parameterType="java.lang.Long">
+        delete from sys_role where id = #{id}
+    </delete>
+
+    <update id="update" parameterType="SysRole">
+        update sys_role set code = #{code}, name = #{name}, description = #{description}
+        where id = #{id}
+    </update>
+
+    <select id="loadById" parameterType="java.lang.Long" resultType="SysRole">
+        select * from sys_role where id = #{id}
+    </select>
+
+    <select id="loadAll" resultType="SysRole">
+        select * from sys_role order by id
+    </select>
+
+    <select id="queryData" parameterType="SysRoleQuery" resultType="SysRole">
+        select * from sys_role
+        <include refid="whereSql"/>
+        order by id
+        limit #{start}, #{pageSize}
+    </select>
+
+    <select id="queryCount" parameterType="SysRoleQuery" resultType="int">
+        select count(*) from sys_role
+        <include refid="whereSql"/>
+    </select>
+
+    <select id="loadByCode" parameterType="java.lang.String" resultType="SysRole">
+        select * from sys_role where code = #{code}
+    </select>
+
+    <select id="loadRoleCodesByUserId" parameterType="java.lang.Long" resultType="java.lang.String">
+        select r.code
+        from sys_role r
+        join sys_user_role ur on ur.role_id = r.id
+        where ur.user_id = #{userId}
+        order by r.id
+    </select>
+</mapper>

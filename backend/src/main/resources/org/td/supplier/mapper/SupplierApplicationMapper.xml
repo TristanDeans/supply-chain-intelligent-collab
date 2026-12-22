@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.td.supplier.mapper.SupplierApplicationMapper">
+
+    <sql id="whereSql">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                and applicant_name like concat('%', #{keyword}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+            <if test="supplierId != null">
+                and supplier_id = #{supplierId}
+            </if>
+        </where>
+    </sql>
+
+    <insert id="save" parameterType="SupplierApplication">
+        insert into supplier_application(id, supplier_id, applicant_name, payload, status,
+                                         reviewer_id, review_comment, reviewed_at)
+        values(#{id}, #{supplierId}, #{applicantName}, #{payload}, #{status},
+               #{reviewerId}, #{reviewComment}, #{reviewedAt})
+    </insert>
+
+    <delete id="remove" parameterType="java.lang.Long">
+        delete from supplier_application where id = #{id}
+    </delete>
+
+    <update id="update" parameterType="SupplierApplication">
+        update supplier_application
+        set supplier_id = #{supplierId},
+            applicant_name = #{applicantName},
+            payload = #{payload},
+            status = #{status},
+            reviewer_id = #{reviewerId},
+            review_comment = #{reviewComment},
+            reviewed_at = #{reviewedAt}
+        where id = #{id}
+    </update>
+
+    <select id="loadById" parameterType="java.lang.Long" resultType="SupplierApplication">
+        select * from supplier_application where id = #{id}
+    </select>
+
+    <select id="loadAll" resultType="SupplierApplication">
+        select * from supplier_application order by id desc
+    </select>
+
+    <select id="queryData" parameterType="SupplierApplicationQuery" resultType="SupplierApplication">
+        select * from supplier_application
+        <include refid="whereSql"/>
+        order by id desc
+        limit #{start}, #{pageSize}
+    </select>
+
+    <select id="queryCount" parameterType="SupplierApplicationQuery" resultType="int">
+        select count(*) from supplier_application
+        <include refid="whereSql"/>
+    </select>
+
+    <select id="listBySupplierId" parameterType="java.lang.Long" resultType="SupplierApplication">
+        select * from supplier_application where supplier_id = #{supplierId} order by id desc
+    </select>
+
+    <update id="updateReview">
+        update supplier_application
+        set status = #{status},
+            reviewer_id = #{reviewerId},
+            review_comment = #{comment},
+            reviewed_at = #{reviewedAt}
+        where id = #{id}
+    </update>
+</mapper>

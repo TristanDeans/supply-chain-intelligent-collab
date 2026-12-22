@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.td.order.mapper.PoItemMapper">
+
+    <insert id="save" parameterType="PoItem">
+        insert into po_item(id, po_id, line_no, demand_item_id, material_id, material_name, spec, unit,
+                            quantity, unit_price, line_total, received_qty, qualified_qty, expected_date, status)
+        values(#{id}, #{poId}, #{lineNo}, #{demandItemId}, #{materialId}, #{materialName}, #{spec}, #{unit},
+               #{quantity}, #{unitPrice}, #{lineTotal}, #{receivedQty}, #{qualifiedQty}, #{expectedDate}, #{status})
+    </insert>
+
+    <delete id="remove" parameterType="java.lang.Long">
+        delete from po_item where id = #{id}
+    </delete>
+
+    <update id="update" parameterType="PoItem">
+        update po_item
+        set quantity = #{quantity},
+            unit_price = #{unitPrice},
+            line_total = #{lineTotal},
+            received_qty = #{receivedQty},
+            qualified_qty = #{qualifiedQty},
+            status = #{status}
+        where id = #{id}
+    </update>
+
+    <select id="loadById" parameterType="java.lang.Long" resultType="PoItem">
+        select * from po_item where id = #{id}
+    </select>
+
+    <select id="loadAll" resultType="PoItem">
+        select * from po_item order by id desc
+    </select>
+
+    <select id="queryData" parameterType="BaseQuery" resultType="PoItem">
+        select * from po_item order by id desc limit #{start}, #{pageSize}
+    </select>
+
+    <select id="queryCount" parameterType="BaseQuery" resultType="int">
+        select count(*) from po_item
+    </select>
+
+    <select id="listByPoId" resultType="PoItem">
+        select * from po_item where po_id = #{poId} order by line_no
+    </select>
+</mapper>

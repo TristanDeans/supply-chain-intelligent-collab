@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.td.receipt.mapper.PoReceiptMapper">
+
+    <sql id="whereSql">
+        <where>
+            <if test="status != null and status != ''">
+                and r.status = #{status}
+            </if>
+            <if test="poId != null">
+                and r.po_id = #{poId}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                and r.receipt_no like concat('%', #{keyword}, '%')
+            </if>
+        </where>
+    </sql>
+
+    <insert id="save" parameterType="PoReceipt">
+        insert into po_receipt(id, receipt_no, po_id, arrival_at, inspector_id, status, remark)
+        values(#{id}, #{receiptNo}, #{poId}, #{arrivalAt}, #{inspectorId}, #{status}, #{remark})
+    </insert>
+
+    <delete id="remove" parameterType="java.lang.Long">
+        delete from po_receipt where id = #{id}
+    </delete>
+
+    <update id="update" parameterType="PoReceipt">
+        update po_receipt
+        set status = #{status},
+            remark = #{remark},
+            inspector_id = #{inspectorId},
+            arrival_at = #{arrivalAt}
+        where id = #{id}
+    </update>
+
+    <select id="loadById" parameterType="java.lang.Long" resultType="PoReceipt">
+        select r.*, p.po_no, s.name as supplier_name
+        from po_receipt r
+        left join purchase_order p on p.id = r.po_id
+        left join supplier s on s.id = p.supplier_id
+        where r.id = #{id}
+    </select>
+
+    <select id="loadAll" resultType="PoReceipt">
+        select r.*, p.po_no from po_receipt r left join purchase_order p on p.id = r.po_id order by r.id desc
+    </select>
+
+    <select id="queryData" parameterType="ReceiptQuery" resultType="PoReceipt">
+        select r.*, p.po_no, s.name as supplier_name
+        from po_receipt r
+        left join purchase_order p on p.id = r.po_id
+        left join supplier s on s.id = p.supplier_id
+        <include refid="whereSql"/>
+        order by r.id desc
+        limit #{start}, #{pageSize}
+    </select>
+
+    <select id="queryCount" parameterType="ReceiptQuery" resultType="int">
+        select count(*)
+        from po_receipt r
+        left join purchase_order p on p.id = r.po_id
+        <include refid="whereSql"/>
+    </select>
+
+    <select id="maxDailySeq" resultType="int">
+        select coalesce(max(cast(substring(receipt_no, length(#{prefix}) + 1) as unsigned)), 0)
+        from po_receipt
+        where receipt_no like concat(#{prefix}, '%')
+    </select>
+</mapper>

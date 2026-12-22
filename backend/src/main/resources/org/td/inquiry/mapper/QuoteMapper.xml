@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.td.inquiry.mapper.QuoteMapper">
+
+    <insert id="save" parameterType="Quote">
+        insert into quote(id, inquiry_id, supplier_id, version, total_amount, tax_included, currency,
+                          delivery_days, payment_terms, valid_until, freight_included, freight_amount,
+                          moq, supply_qty, remark, attachment_key, source, submit_ip, submit_ua, is_latest)
+        values(#{id}, #{inquiryId}, #{supplierId}, #{version}, #{totalAmount}, #{taxIncluded}, #{currency},
+               #{deliveryDays}, #{paymentTerms}, #{validUntil}, #{freightIncluded}, #{freightAmount},
+               #{moq}, #{supplyQty}, #{remark}, #{attachmentKey}, #{source}, #{submitIp}, #{submitUa}, #{isLatest})
+    </insert>
+
+    <delete id="remove" parameterType="java.lang.Long">
+        delete from quote where id = #{id}
+    </delete>
+
+    <update id="update" parameterType="Quote">
+        update quote
+        set total_amount = #{totalAmount},
+            tax_included = #{taxIncluded},
+            delivery_days = #{deliveryDays},
+            payment_terms = #{paymentTerms},
+            valid_until = #{validUntil},
+            freight_included = #{freightIncluded},
+            freight_amount = #{freightAmount},
+            moq = #{moq},
+            supply_qty = #{supplyQty},
+            remark = #{remark},
+            is_latest = #{isLatest}
+        where id = #{id}
+    </update>
+
+    <select id="loadById" parameterType="java.lang.Long" resultType="Quote">
+        select * from quote where id = #{id}
+    </select>
+
+    <select id="loadAll" resultType="Quote">
+        select * from quote order by id desc
+    </select>
+
+    <select id="queryData" parameterType="BaseQuery" resultType="Quote">
+        select * from quote order by id desc limit #{start}, #{pageSize}
+    </select>
+
+    <select id="queryCount" parameterType="BaseQuery" resultType="int">
+        select count(*) from quote
+    </select>
+
+    <select id="nextVersion" resultType="int">
+        select coalesce(max(version), 0) + 1 from quote where inquiry_id = #{inquiryId} and supplier_id = #{supplierId}
+    </select>
+
+    <update id="markPreviousNotLatest">
+        update quote set is_latest = 0 where inquiry_id = #{inquiryId} and supplier_id = #{supplierId}
+    </update>
+
+    <select id="loadLatestByInquiryAndSupplier" resultType="Quote">
+        select * from quote
+        where inquiry_id = #{inquiryId} and supplier_id = #{supplierId}
+        order by version desc limit 1
+    </select>
+
+    <select id="listByInquiryId" parameterType="java.lang.Long" resultType="Quote">
+        select * from quote where inquiry_id = #{inquiryId} order by supplier_id, version desc
+    </select>
+</mapper>

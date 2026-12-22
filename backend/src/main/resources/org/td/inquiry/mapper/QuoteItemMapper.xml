@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.td.inquiry.mapper.QuoteItemMapper">
+
+    <insert id="save" parameterType="QuoteItem">
+        insert into quote_item(id, quote_id, demand_item_id, material_name, spec, unit_price, quantity,
+                               line_total, available_qty, in_stock, delivery_days, remark)
+        values(#{id}, #{quoteId}, #{demandItemId}, #{materialName}, #{spec}, #{unitPrice}, #{quantity},
+               #{lineTotal}, #{availableQty}, #{inStock}, #{deliveryDays}, #{remark})
+    </insert>
+
+    <delete id="remove" parameterType="java.lang.Long">
+        delete from quote_item where id = #{id}
+    </delete>
+
+    <update id="update" parameterType="QuoteItem">
+        update quote_item
+        set unit_price = #{unitPrice}, quantity = #{quantity}, line_total = #{lineTotal},
+            available_qty = #{availableQty}, in_stock = #{inStock}, delivery_days = #{deliveryDays},
+            remark = #{remark}
+        where id = #{id}
+    </update>
+
+    <select id="loadById" parameterType="java.lang.Long" resultType="QuoteItem">
+        select * from quote_item where id = #{id}
+    </select>
+
+    <select id="loadAll" resultType="QuoteItem">
+        select * from quote_item order by id
+    </select>
+
+    <select id="queryData" parameterType="BaseQuery" resultType="QuoteItem">
+        select * from quote_item order by id desc limit #{start}, #{pageSize}
+    </select>
+
+    <select id="queryCount" parameterType="BaseQuery" resultType="int">
+        select count(*) from quote_item
+    </select>
+
+    <select id="listByQuoteId" parameterType="java.lang.Long" resultType="QuoteItem">
+        select * from quote_item where quote_id = #{quoteId} order by id
+    </select>
+
+    <select id="listByQuoteIds" resultType="QuoteItem">
+        select * from quote_item where quote_id in
+        <foreach item="id" collection="ids" open="(" separator="," close=")">#{id}</foreach>
+        order by quote_id, id
+    </select>
+</mapper>

@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.td.inquiry.mapper.InquiryMapper">
+
+    <sql id="whereSql">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                and inquiry_no like concat('%', #{keyword}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+            <if test="demandId != null">
+                and demand_id = #{demandId}
+            </if>
+        </where>
+    </sql>
+
+    <insert id="save" parameterType="Inquiry">
+        insert into inquiry(id, inquiry_no, demand_id, status, deadline, sent_at, closed_at)
+        values(#{id}, #{inquiryNo}, #{demandId}, #{status}, #{deadline}, #{sentAt}, #{closedAt})
+    </insert>
+
+    <delete id="remove" parameterType="java.lang.Long">
+        delete from inquiry where id = #{id}
+    </delete>
+
+    <update id="update" parameterType="Inquiry">
+        update inquiry
+        set inquiry_no = #{inquiryNo},
+            demand_id = #{demandId},
+            status = #{status},
+            deadline = #{deadline},
+            sent_at = #{sentAt},
+            closed_at = #{closedAt}
+        where id = #{id}
+    </update>
+
+    <select id="loadById" parameterType="java.lang.Long" resultType="Inquiry">
+        select * from inquiry where id = #{id}
+    </select>
+
+    <select id="loadAll" resultType="Inquiry">
+        select * from inquiry order by id desc
+    </select>
+
+    <select id="queryData" parameterType="InquiryQuery" resultType="Inquiry">
+        select * from inquiry
+        <include refid="whereSql"/>
+        order by id desc
+        limit #{start}, #{pageSize}
+    </select>
+
+    <select id="queryCount" parameterType="InquiryQuery" resultType="int">
+        select count(*) from inquiry
+        <include refid="whereSql"/>
+    </select>
+
+    <select id="maxDailySeq" parameterType="java.lang.String" resultType="int">
+        select coalesce(max(cast(substring(inquiry_no, char_length(#{prefix}) + 1) as unsigned)), 0)
+        from inquiry
+        where inquiry_no like concat(#{prefix}, '%')
+    </select>
+
+    <update id="updateStatus">
+        update inquiry set status = #{status}, closed_at = #{closedAt} where id = #{id}
+    </update>
+
+    <update id="markSent">
+        update inquiry set status = 'SENT', sent_at = #{sentAt} where id = #{id} and status = 'CREATED'
+    </update>
+
+    <select id="loadTimeoutable" parameterType="java.time.LocalDateTime" resultType="Inquiry">
+        select * from inquiry
+        where status in ('SENT', 'PARTIAL') and deadline &lt; #{now}
+        order by deadline
+    </select>
+</mapper>

@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.td.evaluation.mapper.EvaluationRunMapper">
+
+    <sql id="whereSql">
+        <where>
+            <if test="status != null and status != ''">
+                and r.status = #{status}
+            </if>
+            <if test="demandId != null">
+                and r.demand_id = #{demandId}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                and (d.demand_no like concat('%', #{keyword}, '%') or d.title like concat('%', #{keyword}, '%'))
+            </if>
+        </where>
+    </sql>
+
+    <insert id="save" parameterType="EvaluationRun">
+        insert into evaluation_run(id, demand_id, inquiry_id, thread_id, status, token_usage,
+                                   error_code, error_msg, started_at, finished_at)
+        values(#{id}, #{demandId}, #{inquiryId}, #{threadId}, #{status}, #{tokenUsage},
+               #{errorCode}, #{errorMsg}, #{startedAt}, #{finishedAt})
+    </insert>
+
+    <delete id="remove" parameterType="java.lang.Long">
+        delete from evaluation_run where id = #{id}
+    </delete>
+
+    <update id="update" parameterType="EvaluationRun">
+        update evaluation_run
+        set status = #{status},
+            inquiry_id = #{inquiryId},
+            error_code = #{errorCode},
+            error_msg = #{errorMsg},
+            finished_at = #{finishedAt}
+        where id = #{id}
+    </update>
+
+    <select id="loadById" parameterType="java.lang.Long" resultType="EvaluationRun">
+        select r.*, d.demand_no, d.title as demand_title
+        from evaluation_run r
+        left join procurement_demand d on d.id = r.demand_id
+        where r.id = #{id}
+    </select>
+
+    <select id="loadAll" resultType="EvaluationRun">
+        select r.*, d.demand_no, d.title as demand_title
+        from evaluation_run r
+        left join procurement_demand d on d.id = r.demand_id
+        order by r.id desc
+    </select>
+
+    <select id="queryData" parameterType="EvaluationQuery" resultType="EvaluationRun">
+        select r.*, d.demand_no, d.title as demand_title
+        from evaluation_run r
+        left join procurement_demand d on d.id = r.demand_id
+        <include refid="whereSql"/>
+        order by r.id desc
+        limit #{start}, #{pageSize}
+    </select>
+
+    <select id="queryCount" parameterType="EvaluationQuery" resultType="int">
+        select count(*)
+        from evaluation_run r
+        left join procurement_demand d on d.id = r.demand_id
+        <include refid="whereSql"/>
+    </select>
+
+    <update id="updateStatus">
+        update evaluation_run
+        set status = #{status},
+            error_code = #{errorCode},
+            error_msg = #{errorMsg},
+            finished_at = #{finishedAt}
+        where id = #{id}
+    </update>
+
+    <update id="updateInquiryId">
+        update evaluation_run set inquiry_id = #{inquiryId} where id = #{id}
+    </update>
+
+    <select id="loadByInquiryId" resultType="EvaluationRun">
+        select r.*, d.demand_no, d.title as demand_title
+        from evaluation_run r
+        left join procurement_demand d on d.id = r.demand_id
+        where r.inquiry_id = #{inquiryId}
+        order by r.id desc
+        limit 1
+    </select>
+
+    <select id="loadLatestByDemandId" resultType="EvaluationRun">
+        select r.*, d.demand_no, d.title as demand_title
+        from evaluation_run r
+        left join procurement_demand d on d.id = r.demand_id
+        where r.demand_id = #{demandId}
+        order by r.id desc
+        limit 1
+    </select>
+
+    <select id="loadByThreadId" resultType="EvaluationRun">
+        select * from evaluation_run where thread_id = #{threadId} limit 1
+    </select>
+</mapper>

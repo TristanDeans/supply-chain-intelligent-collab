@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.td.order.mapper.PurchaseOrderMapper">
+
+    <insert id="save" parameterType="PurchaseOrder">
+        insert into purchase_order(id, po_no, supplier_id, demand_id, evaluation_run_id, source, status,
+                                   total_amount, currency, warehouse_id, ship_to, payment_terms,
+                                   expected_delivery_date, confirm_deadline, previous_po_id, fallback_rank,
+                                   remind_count, created_by)
+        values(#{id}, #{poNo}, #{supplierId}, #{demandId}, #{evaluationRunId}, #{source}, #{status},
+               #{totalAmount}, #{currency}, #{warehouseId}, #{shipTo}, #{paymentTerms},
+               #{expectedDeliveryDate}, #{confirmDeadline}, #{previousPoId}, #{fallbackRank},
+               #{remindCount}, #{createdBy})
+    </insert>
+
+    <delete id="remove" parameterType="java.lang.Long">
+        update purchase_order set deleted = 1 where id = #{id}
+    </delete>
+
+    <update id="update" parameterType="PurchaseOrder">
+        update purchase_order
+        set status = #{status},
+            total_amount = #{totalAmount},
+            warehouse_id = #{warehouseId},
+            ship_to = #{shipTo},
+            payment_terms = #{paymentTerms},
+            expected_delivery_date = #{expectedDeliveryDate},
+            confirm_deadline = #{confirmDeadline},
+            sent_at = #{sentAt},
+            accepted_at = #{acceptedAt},
+            rejected_at = #{rejectedAt},
+            reject_reason = #{rejectReason},
+            expired_at = #{expiredAt},
+            closed_at = #{closedAt},
+            close_reason = #{closeReason},
+            remind_count = #{remindCount}
+        where id = #{id}
+    </update>
+
+    <select id="loadById" parameterType="java.lang.Long" resultType="PurchaseOrder">
+        select * from purchase_order where id = #{id} and deleted = 0
+    </select>
+
+    <select id="loadAll" resultType="PurchaseOrder">
+        select * from purchase_order where deleted = 0 order by id desc
+    </select>
+
+    <sql id="whereSql">
+        <where>
+            deleted = 0
+            <if test="status != null and status != ''">
+                and find_in_set(status, #{status})
+            </if>
+            <if test="supplierId != null">
+                and supplier_id = #{supplierId}
+            </if>
+            <if test="demandId != null">
+                and demand_id = #{demandId}
+            </if>
+            <if test="source != null and source != ''">
+                and source = #{source}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                and po_no like concat('%', #{keyword}, '%')
+            </if>
+        </where>
+    </sql>
+
+    <select id="queryData" parameterType="OrderQuery" resultType="PurchaseOrder">
+        select * from purchase_order
+        <include refid="whereSql"/>
+        order by id desc
+        limit #{start}, #{pageSize}
+    </select>
+
+    <select id="queryCount" parameterType="OrderQuery" resultType="int">
+        select count(*) from purchase_order
+        <include refid="whereSql"/>
+    </select>
+
+    <select id="listByStatus" resultType="PurchaseOrder">
+        select * from purchase_order where status = #{status} and deleted = 0 order by id
+    </select>
+
+    <select id="listByEvaluationRunId" resultType="PurchaseOrder">
+        select * from purchase_order where evaluation_run_id = #{evaluationRunId} and deleted = 0 order by id
+    </select>
+
+    <select id="countBySupplier" resultType="int">
+        select count(*) from purchase_order
+        where supplier_id = #{supplierId} and deleted = 0 and status not in ('DRAFT', 'CLOSED')
+    </select>
+
+    <select id="loadByEvaluationRunId" resultType="PurchaseOrder">
+        select * from purchase_order
+        where evaluation_run_id = #{evaluationRunId} and deleted = 0
+        order by id desc limit 1
+    </select>
+
+    <select id="listByDemandId" resultType="PurchaseOrder">
+        select * from purchase_order where demand_id = #{demandId} and deleted = 0 order by id desc
+    </select>
+
+    <select id="maxDailySeq" resultType="int">
+        select coalesce(max(cast(substring(po_no, length(#{prefix}) + 1) as unsigned)), 0)
+        from purchase_order
+        where po_no like concat(#{prefix}, '%')
+    </select>
+</mapper>

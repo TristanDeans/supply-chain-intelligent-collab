@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.td.demand.mapper.ProcurementDemandMapper">
+
+    <sql id="whereSql">
+        <where>
+            deleted = 0
+            <if test="keyword != null and keyword != ''">
+                and (demand_no like concat('%', #{keyword}, '%')
+                     or title like concat('%', #{keyword}, '%')
+                     or raw_text like concat('%', #{keyword}, '%'))
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+            <if test="requestedBy != null">
+                and requested_by = #{requestedBy}
+            </if>
+        </where>
+    </sql>
+
+    <insert id="save" parameterType="ProcurementDemand">
+        insert into procurement_demand(id, demand_no, title, raw_text, structured, status,
+                                       delivery_address, expected_delivery_date, requested_by, deleted)
+        values(#{id}, #{demandNo}, #{title}, #{rawText}, #{structured}, #{status},
+               #{deliveryAddress}, #{expectedDeliveryDate}, #{requestedBy}, 0)
+    </insert>
+
+    <update id="remove" parameterType="java.lang.Long">
+        update procurement_demand set deleted = 1 where id = #{id}
+    </update>
+
+    <update id="update" parameterType="ProcurementDemand">
+        update procurement_demand
+        set title = #{title},
+            raw_text = #{rawText},
+            structured = #{structured},
+            status = #{status},
+            delivery_address = #{deliveryAddress},
+            expected_delivery_date = #{expectedDeliveryDate}
+        where id = #{id}
+    </update>
+
+    <select id="loadById" parameterType="java.lang.Long" resultType="ProcurementDemand">
+        select * from procurement_demand where id = #{id} and deleted = 0
+    </select>
+
+    <select id="loadAll" resultType="ProcurementDemand">
+        select * from procurement_demand where deleted = 0 order by id desc
+    </select>
+
+    <select id="queryData" parameterType="DemandQuery" resultType="ProcurementDemand">
+        select * from procurement_demand
+        <include refid="whereSql"/>
+        order by id desc
+        limit #{start}, #{pageSize}
+    </select>
+
+    <select id="queryCount" parameterType="DemandQuery" resultType="int">
+        select count(*) from procurement_demand
+        <include refid="whereSql"/>
+    </select>
+
+    <select id="maxDailySeq" parameterType="java.lang.String" resultType="int">
+        select coalesce(max(cast(substring(demand_no, char_length(#{prefix}) + 1) as unsigned)), 0)
+        from procurement_demand
+        where demand_no like concat(#{prefix}, '%')
+    </select>
+
+    <update id="updateStatus">
+        update procurement_demand set status = #{status} where id = #{id}
+    </update>
+</mapper>

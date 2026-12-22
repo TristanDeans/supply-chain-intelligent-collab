@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.td.evaluation.mapper.EvaluationScoreMapper">
+
+    <insert id="save" parameterType="EvaluationScore">
+        insert into evaluation_score(id, run_id, supplier_id, dimension, weight, score,
+                                     reason, evidence, rating_snapshot)
+        values(#{id}, #{runId}, #{supplierId}, #{dimension}, #{weight}, #{score},
+               #{reason}, #{evidence}, #{ratingSnapshot})
+    </insert>
+
+    <delete id="remove" parameterType="java.lang.Long">
+        delete from evaluation_score where id = #{id}
+    </delete>
+
+    <update id="update" parameterType="EvaluationScore">
+        update evaluation_score
+        set score = #{score},
+            reason = #{reason},
+            evidence = #{evidence}
+        where id = #{id}
+    </update>
+
+    <select id="loadById" parameterType="java.lang.Long" resultType="EvaluationScore">
+        select * from evaluation_score where id = #{id}
+    </select>
+
+    <select id="loadAll" resultType="EvaluationScore">
+        select * from evaluation_score order by id desc
+    </select>
+
+    <select id="queryData" parameterType="BaseQuery" resultType="EvaluationScore">
+        select * from evaluation_score order by id desc limit #{start}, #{pageSize}
+    </select>
+
+    <select id="queryCount" parameterType="BaseQuery" resultType="int">
+        select count(*) from evaluation_score
+    </select>
+
+    <select id="listByRunId" resultType="EvaluationScore">
+        select s.*, sup.name as supplier_name
+        from evaluation_score s
+        left join supplier sup on sup.id = s.supplier_id
+        where s.run_id = #{runId}
+        order by s.supplier_id, field(s.dimension, 'price', 'qualification', 'delivery', 'quality', 'history', 'risk')
+    </select>
+
+    <delete id="deleteByRunId">
+        delete from evaluation_score where run_id = #{runId}
+    </delete>
+</mapper>

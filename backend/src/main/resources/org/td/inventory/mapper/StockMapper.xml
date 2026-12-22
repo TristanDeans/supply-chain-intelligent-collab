@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.td.inventory.mapper.StockMapper">
+
+    <insert id="save" parameterType="Stock">
+        insert into stock(id, material_id, warehouse_id, on_hand, in_transit, pending)
+        values(#{id}, #{materialId}, #{warehouseId}, #{onHand}, #{inTransit}, #{pending})
+    </insert>
+
+    <delete id="remove" parameterType="java.lang.Long">
+        delete from stock where id = #{id}
+    </delete>
+
+    <update id="update" parameterType="Stock">
+        update stock
+        set on_hand = #{onHand},
+            in_transit = #{inTransit},
+            pending = #{pending}
+        where id = #{id}
+    </update>
+
+    <select id="loadById" parameterType="java.lang.Long" resultType="Stock">
+        select * from stock where id = #{id}
+    </select>
+
+    <select id="loadAll" resultType="Stock">
+        select * from stock order by id desc
+    </select>
+
+    <select id="queryData" parameterType="BaseQuery" resultType="Stock">
+        select * from stock order by id desc limit #{start}, #{pageSize}
+    </select>
+
+    <select id="queryCount" parameterType="BaseQuery" resultType="int">
+        select count(*) from stock
+    </select>
+
+    <select id="loadByMaterialAndWarehouse" resultType="Stock">
+        select * from stock where material_id = #{materialId} and warehouse_id = #{warehouseId} limit 1
+    </select>
+
+    <select id="listStock" resultType="Stock">
+        select st.*, m.name as material_name, w.name as warehouse_name
+        from stock st
+        left join material m on m.id = st.material_id
+        left join warehouse w on w.id = st.warehouse_id
+        <where>
+            <if test="warehouseId != null">
+                and st.warehouse_id = #{warehouseId}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                and (m.name like concat('%', #{keyword}, '%') or m.code like concat('%', #{keyword}, '%'))
+            </if>
+        </where>
+        order by st.material_id
+    </select>
+</mapper>

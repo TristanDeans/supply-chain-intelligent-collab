@@ -1,0 +1,74 @@
+# ---------------------------------------------------------------------------
+# Secrets / local environment (never commit real keys, mailbox or auth codes)
+# ---------------------------------------------------------------------------
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+# Front-end public build defaults only (contains no personal or API secrets).
+!front-end/.env
+!front-end/.env.development
+!front-end/.env.production
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+secrets/
+id_rsa*
+id_ed25519*
+
+# ---------------------------------------------------------------------------
+# Runtime output / local state
+# ---------------------------------------------------------------------------
+logs/
+.run/
+*.log
+*.pid
+*.pid.json
+.screenshots/
+.tmp_*
+*.tmp
+*.bak
+
+# ---------------------------------------------------------------------------
+# Dependencies and build artifacts
+# ---------------------------------------------------------------------------
+node_modules/
+front-end/node_modules/
+front-end/dist/
+front-end/.auto-import.json
+.venv/
+**/.venv/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+target/
+**/target/
+*.class
+*.jar
+*.war
+
+# ---------------------------------------------------------------------------
+# IDE / OS / third-party reference checkouts
+# ---------------------------------------------------------------------------
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+desktop.ini
+references/
+
+# uploads / local databases / dumps
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+uploads/

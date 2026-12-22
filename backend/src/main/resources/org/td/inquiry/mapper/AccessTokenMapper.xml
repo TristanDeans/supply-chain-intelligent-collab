@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.td.inquiry.mapper.AccessTokenMapper">
+
+    <insert id="save" parameterType="AccessToken">
+        insert into access_token(id, scope, token_hash, inquiry_id, po_id, supplier_id, expires_at,
+                                 revoked_at, visit_count, first_visit_at, last_submit_at)
+        values(#{id}, #{scope}, #{tokenHash}, #{inquiryId}, #{poId}, #{supplierId}, #{expiresAt},
+               #{revokedAt}, 0, #{firstVisitAt}, #{lastSubmitAt})
+    </insert>
+
+    <delete id="remove" parameterType="java.lang.Long">
+        delete from access_token where id = #{id}
+    </delete>
+
+    <update id="update" parameterType="AccessToken">
+        update access_token
+        set expires_at = #{expiresAt},
+            revoked_at = #{revokedAt}
+        where id = #{id}
+    </update>
+
+    <select id="loadById" parameterType="java.lang.Long" resultType="AccessToken">
+        select * from access_token where id = #{id}
+    </select>
+
+    <select id="loadAll" resultType="AccessToken">
+        select * from access_token order by id desc
+    </select>
+
+    <select id="queryData" parameterType="BaseQuery" resultType="AccessToken">
+        select * from access_token order by id desc limit #{start}, #{pageSize}
+    </select>
+
+    <select id="queryCount" parameterType="BaseQuery" resultType="int">
+        select count(*) from access_token
+    </select>
+
+    <select id="loadByHash" parameterType="java.lang.String" resultType="AccessToken">
+        select * from access_token where token_hash = #{tokenHash} limit 1
+    </select>
+
+    <update id="revokeByInquiry">
+        update access_token set revoked_at = #{revokedAt}
+        where inquiry_id = #{inquiryId} and revoked_at is null
+    </update>
+
+    <update id="revokeByPo">
+        update access_token set revoked_at = #{revokedAt}
+        where po_id = #{poId} and revoked_at is null
+    </update>
+
+    <select id="loadLatestByPoAndSupplier" resultType="AccessToken">
+        select * from access_token
+        where po_id = #{poId} and supplier_id = #{supplierId} and scope = 'PO'
+        order by id desc limit 1
+    </select>
+
+    <update id="incrementVisit">
+        update access_token
+        set visit_count = visit_count + 1,
+            first_visit_at = case when first_visit_at is null then #{now} else first_visit_at end
+        where id = #{id}
+    </update>
+
+    <update id="updateLastSubmit">
+        update access_token set last_submit_at = #{time} where id = #{id}
+    </update>
+</mapper>

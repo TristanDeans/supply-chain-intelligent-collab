@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.td.supplier.mapper.SupplierQualificationMapper">
+
+    <sql id="whereSql">
+        <where>
+            deleted = 0
+            <if test="keyword != null and keyword != ''">
+                and (qual_type like concat('%', #{keyword}, '%') or cert_no like concat('%', #{keyword}, '%'))
+            </if>
+        </where>
+    </sql>
+
+    <insert id="save" parameterType="SupplierQualification">
+        insert into supplier_qualification(id, supplier_id, qual_type, cert_no, issuer, valid_from, valid_until,
+                                           ocr_result, verify_status, verified_by, verified_at, deleted)
+        values(#{id}, #{supplierId}, #{qualType}, #{certNo}, #{issuer}, #{validFrom}, #{validUntil},
+               #{ocrResult}, #{verifyStatus}, #{verifiedBy}, #{verifiedAt}, 0)
+    </insert>
+
+    <update id="remove" parameterType="java.lang.Long">
+        update supplier_qualification set deleted = 1 where id = #{id}
+    </update>
+
+    <update id="update" parameterType="SupplierQualification">
+        update supplier_qualification
+        set qual_type = #{qualType},
+            cert_no = #{certNo},
+            issuer = #{issuer},
+            valid_from = #{validFrom},
+            valid_until = #{validUntil},
+            verify_status = #{verifyStatus}
+        where id = #{id}
+    </update>
+
+    <select id="loadById" parameterType="java.lang.Long" resultType="SupplierQualification">
+        select * from supplier_qualification where id = #{id} and deleted = 0
+    </select>
+
+    <select id="loadAll" resultType="SupplierQualification">
+        select * from supplier_qualification where deleted = 0 order by id
+    </select>
+
+    <select id="queryData" parameterType="BaseQuery" resultType="SupplierQualification">
+        select * from supplier_qualification
+        <include refid="whereSql"/>
+        order by id desc
+        limit #{start}, #{pageSize}
+    </select>
+
+    <select id="queryCount" parameterType="BaseQuery" resultType="int">
+        select count(*) from supplier_qualification
+        <include refid="whereSql"/>
+    </select>
+
+    <select id="listBySupplierId" parameterType="java.lang.Long" resultType="SupplierQualification">
+        select * from supplier_qualification where supplier_id = #{supplierId} and deleted = 0 order by id
+    </select>
+
+    <update id="removeBySupplierId" parameterType="java.lang.Long">
+        update supplier_qualification set deleted = 1 where supplier_id = #{supplierId}
+    </update>
+
+    <select id="listBySupplierIds" resultType="SupplierQualification">
+        select * from supplier_qualification
+        where deleted = 0 and supplier_id in
+        <foreach item="id" collection="ids" open="(" separator="," close=")">#{id}</foreach>
+        order by supplier_id, id
+    </select>
+
+    <update id="updateVerifyStatusBySupplierId">
+        update supplier_qualification
+        set verify_status = #{verifyStatus},
+            verified_by = #{verifiedBy},
+            verified_at = #{verifiedAt}
+        where supplier_id = #{supplierId} and deleted = 0
+    </update>
+</mapper>

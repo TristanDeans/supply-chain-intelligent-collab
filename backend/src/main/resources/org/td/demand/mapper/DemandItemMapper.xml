@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.td.demand.mapper.DemandItemMapper">
+
+    <sql id="whereSql">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                and (material_name like concat('%', #{keyword}, '%') or spec like concat('%', #{keyword}, '%'))
+            </if>
+        </where>
+    </sql>
+
+    <insert id="save" parameterType="DemandItem">
+        insert into demand_item(id, demand_id, line_no, material_id, material_code, material_name, spec,
+                                quantity, unit, target_price, expected_delivery_date)
+        values(#{id}, #{demandId}, #{lineNo}, #{materialId}, #{materialCode}, #{materialName}, #{spec},
+               #{quantity}, #{unit}, #{targetPrice}, #{expectedDeliveryDate})
+    </insert>
+
+    <delete id="remove" parameterType="java.lang.Long">
+        delete from demand_item where id = #{id}
+    </delete>
+
+    <update id="update" parameterType="DemandItem">
+        update demand_item
+        set line_no = #{lineNo},
+            material_id = #{materialId},
+            material_code = #{materialCode},
+            material_name = #{materialName},
+            spec = #{spec},
+            quantity = #{quantity},
+            unit = #{unit},
+            target_price = #{targetPrice},
+            expected_delivery_date = #{expectedDeliveryDate}
+        where id = #{id}
+    </update>
+
+    <select id="loadById" parameterType="java.lang.Long" resultType="DemandItem">
+        select * from demand_item where id = #{id}
+    </select>
+
+    <select id="loadAll" resultType="DemandItem">
+        select * from demand_item order by id
+    </select>
+
+    <select id="queryData" parameterType="BaseQuery" resultType="DemandItem">
+        select * from demand_item
+        <include refid="whereSql"/>
+        order by id desc
+        limit #{start}, #{pageSize}
+    </select>
+
+    <select id="queryCount" parameterType="BaseQuery" resultType="int">
+        select count(*) from demand_item
+        <include refid="whereSql"/>
+    </select>
+
+    <select id="listByDemandId" parameterType="java.lang.Long" resultType="DemandItem">
+        select * from demand_item where demand_id = #{demandId} order by line_no
+    </select>
+
+    <delete id="deleteByDemandId" parameterType="java.lang.Long">
+        delete from demand_item where demand_id = #{demandId}
+    </delete>
+</mapper>

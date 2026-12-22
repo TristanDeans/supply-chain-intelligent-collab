@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.td.receipt.mapper.ReceiptItemMapper">
+
+    <insert id="save" parameterType="ReceiptItem">
+        insert into receipt_item(id, receipt_id, po_item_id, received_qty, qualified_qty,
+                                 unqualified_qty, unqualified_reason)
+        values(#{id}, #{receiptId}, #{poItemId}, #{receivedQty}, #{qualifiedQty},
+               #{unqualifiedQty}, #{unqualifiedReason})
+    </insert>
+
+    <delete id="remove" parameterType="java.lang.Long">
+        delete from receipt_item where id = #{id}
+    </delete>
+
+    <update id="update" parameterType="ReceiptItem">
+        update receipt_item
+        set received_qty = #{receivedQty},
+            qualified_qty = #{qualifiedQty},
+            unqualified_qty = #{unqualifiedQty},
+            unqualified_reason = #{unqualifiedReason}
+        where id = #{id}
+    </update>
+
+    <select id="loadById" parameterType="java.lang.Long" resultType="ReceiptItem">
+        select * from receipt_item where id = #{id}
+    </select>
+
+    <select id="loadAll" resultType="ReceiptItem">
+        select * from receipt_item order by id desc
+    </select>
+
+    <select id="queryData" parameterType="BaseQuery" resultType="ReceiptItem">
+        select * from receipt_item order by id desc limit #{start}, #{pageSize}
+    </select>
+
+    <select id="queryCount" parameterType="BaseQuery" resultType="int">
+        select count(*) from receipt_item
+    </select>
+
+    <select id="listByReceiptId" resultType="ReceiptItem">
+        select i.*, p.material_name, p.spec, p.unit, p.quantity as ordered_qty,
+               p.received_qty as po_received_qty
+        from receipt_item i
+        left join po_item p on p.id = i.po_item_id
+        where i.receipt_id = #{receiptId}
+        order by i.id
+    </select>
+</mapper>

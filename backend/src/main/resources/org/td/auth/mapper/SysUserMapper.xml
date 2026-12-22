@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.td.auth.mapper.SysUserMapper">
+
+    <sql id="whereSql">
+        <where>
+            deleted = 0
+            <if test="keyword != null and keyword != ''">
+                and (username like concat('%', #{keyword}, '%') or real_name like concat('%', #{keyword}, '%'))
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+            <if test="roleId != null">
+                and id in (select user_id from sys_user_role where role_id = #{roleId})
+            </if>
+        </where>
+    </sql>
+
+    <insert id="save" parameterType="SysUser">
+        insert into sys_user(id, username, password_hash, real_name, email, phone, status, deleted)
+        values(#{id}, #{username}, #{passwordHash}, #{realName}, #{email}, #{phone}, #{status}, 0)
+    </insert>
+
+    <update id="remove" parameterType="java.lang.Long">
+        update sys_user set deleted = 1 where id = #{id}
+    </update>
+
+    <update id="update" parameterType="SysUser">
+        update sys_user
+        set username = #{username},
+            real_name = #{realName},
+            email = #{email},
+            phone = #{phone},
+            status = #{status}
+        where id = #{id}
+    </update>
+
+    <select id="loadById" parameterType="java.lang.Long" resultType="SysUser">
+        select * from sys_user where id = #{id} and deleted = 0
+    </select>
+
+    <select id="loadAll" resultType="SysUser">
+        select * from sys_user where deleted = 0 order by id
+    </select>
+
+    <select id="queryData" parameterType="SysUserQuery" resultType="SysUser">
+        select * from sys_user
+        <include refid="whereSql"/>
+        order by id desc
+        limit #{start}, #{pageSize}
+    </select>
+
+    <select id="queryCount" parameterType="SysUserQuery" resultType="int">
+        select count(*) from sys_user
+        <include refid="whereSql"/>
+    </select>
+
+    <select id="loadByUsername" parameterType="java.lang.String" resultType="SysUser">
+        select * from sys_user where username = #{username} and deleted = 0
+    </select>
+
+    <select id="loadByRoleId" parameterType="java.lang.Long" resultType="SysUser">
+        select u.* from sys_user u
+        join sys_user_role ur on ur.user_id = u.id
+        where ur.role_id = #{roleId} and u.deleted = 0
+    </select>
+
+    <update id="updateLastLoginAt">
+        update sys_user set last_login_at = #{time} where id = #{id}
+    </update>
+
+    <update id="updatePassword">
+        update sys_user set password_hash = #{passwordHash} where id = #{id}
+    </update>
+</mapper>

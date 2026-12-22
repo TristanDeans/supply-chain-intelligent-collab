@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.td.evaluation.mapper.ApprovalMapper">
+
+    <insert id="save" parameterType="Approval">
+        insert into approval(id, biz_type, biz_id, status, approver_id, comment, decided_at)
+        values(#{id}, #{bizType}, #{bizId}, #{status}, #{approverId}, #{comment}, #{decidedAt})
+    </insert>
+
+    <delete id="remove" parameterType="java.lang.Long">
+        delete from approval where id = #{id}
+    </delete>
+
+    <update id="update" parameterType="Approval">
+        update approval
+        set status = #{status},
+            approver_id = #{approverId},
+            comment = #{comment},
+            decided_at = #{decidedAt}
+        where id = #{id}
+    </update>
+
+    <select id="loadById" parameterType="java.lang.Long" resultType="Approval">
+        select * from approval where id = #{id}
+    </select>
+
+    <select id="loadAll" resultType="Approval">
+        select * from approval order by id desc
+    </select>
+
+    <select id="queryData" parameterType="BaseQuery" resultType="Approval">
+        select * from approval order by id desc limit #{start}, #{pageSize}
+    </select>
+
+    <select id="queryCount" parameterType="BaseQuery" resultType="int">
+        select count(*) from approval
+    </select>
+
+    <select id="loadByBiz" resultType="Approval">
+        select * from approval where biz_type = #{bizType} and biz_id = #{bizId} order by id desc limit 1
+    </select>
+
+    <update id="decide">
+        update approval
+        set status = #{status},
+            approver_id = #{approverId},
+            comment = #{comment},
+            decided_at = #{decidedAt}
+        where id = #{id}
+    </update>
+</mapper>

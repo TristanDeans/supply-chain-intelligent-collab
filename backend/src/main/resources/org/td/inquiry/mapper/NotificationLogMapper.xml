@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.td.inquiry.mapper.NotificationLogMapper">
+
+    <sql id="whereSql">
+        <where>
+            <if test="keyword != null and keyword != ''">
+                and (recipient like concat('%', #{keyword}, '%') or subject like concat('%', #{keyword}, '%'))
+            </if>
+            <if test="bizType != null and bizType != ''">
+                and biz_type = #{bizType}
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+        </where>
+    </sql>
+
+    <insert id="save" parameterType="NotificationLog">
+        insert into notification_log(id, biz_type, biz_id, channel, recipient, template, subject,
+                                     status, retry_count, error_msg, sent_at)
+        values(#{id}, #{bizType}, #{bizId}, #{channel}, #{recipient}, #{template}, #{subject},
+               #{status}, #{retryCount}, #{errorMsg}, #{sentAt})
+    </insert>
+
+    <delete id="remove" parameterType="java.lang.Long">
+        delete from notification_log where id = #{id}
+    </delete>
+
+    <update id="update" parameterType="NotificationLog">
+        update notification_log
+        set status = #{status}, retry_count = #{retryCount}, error_msg = #{errorMsg}, sent_at = #{sentAt}
+        where id = #{id}
+    </update>
+
+    <select id="loadById" parameterType="java.lang.Long" resultType="NotificationLog">
+        select * from notification_log where id = #{id}
+    </select>
+
+    <select id="loadAll" resultType="NotificationLog">
+        select * from notification_log order by id desc
+    </select>
+
+    <select id="queryData" parameterType="NotificationQuery" resultType="NotificationLog">
+        select * from notification_log
+        <include refid="whereSql"/>
+        order by id desc
+        limit #{start}, #{pageSize}
+    </select>
+
+    <select id="queryCount" parameterType="NotificationQuery" resultType="int">
+        select count(*) from notification_log
+        <include refid="whereSql"/>
+    </select>
+
+    <select id="listByBiz" resultType="NotificationLog">
+        select * from notification_log
+        where biz_type = #{bizType} and biz_id = #{bizId}
+        order by id desc
+    </select>
+</mapper>

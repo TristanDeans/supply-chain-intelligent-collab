@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.td.inventory.mapper.StockMovementMapper">
+
+    <insert id="save" parameterType="StockMovement">
+        insert into stock_movement(id, material_id, warehouse_id, stock_bucket, biz_type, source_type,
+                                   source_id, qty_change, balance_after, operator_id, remark)
+        values(#{id}, #{materialId}, #{warehouseId}, #{stockBucket}, #{bizType}, #{sourceType},
+               #{sourceId}, #{qtyChange}, #{balanceAfter}, #{operatorId}, #{remark})
+    </insert>
+
+    <delete id="remove" parameterType="java.lang.Long">
+        delete from stock_movement where id = #{id}
+    </delete>
+
+    <update id="update" parameterType="StockMovement">
+        update stock_movement set remark = #{remark} where id = #{id}
+    </update>
+
+    <select id="loadById" parameterType="java.lang.Long" resultType="StockMovement">
+        select * from stock_movement where id = #{id}
+    </select>
+
+    <select id="loadAll" resultType="StockMovement">
+        select * from stock_movement order by id desc
+    </select>
+
+    <select id="queryData" parameterType="BaseQuery" resultType="StockMovement">
+        select * from stock_movement order by id desc limit #{start}, #{pageSize}
+    </select>
+
+    <select id="queryCount" parameterType="BaseQuery" resultType="int">
+        select count(*) from stock_movement
+    </select>
+
+    <select id="listMovements" resultType="StockMovement">
+        select mv.*, m.name as material_name
+        from stock_movement mv
+        left join material m on m.id = mv.material_id
+        <where>
+            <if test="materialId != null">
+                and mv.material_id = #{materialId}
+            </if>
+            <if test="warehouseId != null">
+                and mv.warehouse_id = #{warehouseId}
+            </if>
+        </where>
+        order by mv.id desc
+        limit #{limit}
+    </select>
+
+    <select id="sumByBucket" resultType="java.math.BigDecimal">
+        select coalesce(sum(qty_change), 0) from stock_movement
+        where material_id = #{materialId} and warehouse_id = #{warehouseId} and stock_bucket = #{stockBucket}
+    </select>
+</mapper>

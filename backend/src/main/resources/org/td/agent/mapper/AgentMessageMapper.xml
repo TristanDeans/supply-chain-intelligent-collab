@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.td.agent.mapper.AgentMessageMapper">
+
+    <insert id="save" parameterType="AgentMessage">
+        insert into agent_message(id, run_id, role, intent, supplier_id, content, created_at)
+        values(#{id}, #{runId}, #{role}, #{intent}, #{supplierId}, #{content}, #{createdAt})
+    </insert>
+
+    <delete id="remove" parameterType="java.lang.Long">
+        delete from agent_message where id = #{id}
+    </delete>
+
+    <update id="update" parameterType="AgentMessage">
+        update agent_message set content = #{content}, intent = #{intent} where id = #{id}
+    </update>
+
+    <select id="loadById" parameterType="java.lang.Long" resultType="AgentMessage">
+        select * from agent_message where id = #{id}
+    </select>
+
+    <select id="loadAll" resultType="AgentMessage">
+        select * from agent_message order by id
+    </select>
+
+    <select id="queryData" parameterType="BaseQuery" resultType="AgentMessage">
+        select * from agent_message order by id desc limit #{start}, #{pageSize}
+    </select>
+
+    <select id="queryCount" parameterType="BaseQuery" resultType="int">
+        select count(*) from agent_message
+    </select>
+
+    <select id="listByRunId" resultType="AgentMessage">
+        select * from agent_message where run_id = #{runId} order by id
+    </select>
+</mapper>

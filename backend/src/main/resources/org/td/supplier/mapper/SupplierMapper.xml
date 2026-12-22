@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.td.supplier.mapper.SupplierMapper">
+
+    <sql id="whereSql">
+        <where>
+            deleted = 0
+            <if test="keyword != null and keyword != ''">
+                and (code like concat('%', #{keyword}, '%')
+                     or name like concat('%', #{keyword}, '%')
+                     or unified_credit_code like concat('%', #{keyword}, '%')
+                     or contact_name like concat('%', #{keyword}, '%'))
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+            <if test="ratingTag != null and ratingTag != ''">
+                and rating_tag = #{ratingTag}
+            </if>
+        </where>
+    </sql>
+
+    <insert id="save" parameterType="Supplier">
+        insert into supplier(id, code, name, unified_credit_code, legal_rep, scale, province, city, address,
+                             contact_name, contact_phone, contact_email, status, source,
+                             rating_total, rating_tag, approved_at, approved_by, deleted)
+        values(#{id}, #{code}, #{name}, #{unifiedCreditCode}, #{legalRep}, #{scale}, #{province}, #{city}, #{address},
+               #{contactName}, #{contactPhone}, #{contactEmail}, #{status}, #{source},
+               #{ratingTotal}, #{ratingTag}, #{approvedAt}, #{approvedBy}, 0)
+    </insert>
+
+    <update id="remove" parameterType="java.lang.Long">
+        update supplier set deleted = 1 where id = #{id}
+    </update>
+
+    <update id="update" parameterType="Supplier">
+        update supplier
+        set name = #{name},
+            unified_credit_code = #{unifiedCreditCode},
+            legal_rep = #{legalRep},
+            scale = #{scale},
+            province = #{province},
+            city = #{city},
+            address = #{address},
+            contact_name = #{contactName},
+            contact_phone = #{contactPhone},
+            contact_email = #{contactEmail},
+            status = #{status},
+            source = #{source},
+            rating_total = #{ratingTotal},
+            rating_tag = #{ratingTag},
+            approved_at = #{approvedAt},
+            approved_by = #{approvedBy}
+        where id = #{id}
+    </update>
+
+    <select id="loadById" parameterType="java.lang.Long" resultType="Supplier">
+        select * from supplier where id = #{id} and deleted = 0
+    </select>
+
+    <select id="loadAll" resultType="Supplier">
+        select * from supplier where deleted = 0 order by code
+    </select>
+
+    <select id="queryData" parameterType="SupplierQuery" resultType="Supplier">
+        select * from supplier
+        <include refid="whereSql"/>
+        order by id desc
+        limit #{start}, #{pageSize}
+    </select>
+
+    <select id="queryCount" parameterType="SupplierQuery" resultType="int">
+        select count(*) from supplier
+        <include refid="whereSql"/>
+    </select>
+
+    <select id="loadByCreditCode" parameterType="java.lang.String" resultType="Supplier">
+        select * from supplier where unified_credit_code = #{creditCode} and deleted = 0 limit 1
+    </select>
+
+    <select id="loadByContactEmail" parameterType="java.lang.String" resultType="Supplier">
+        select * from supplier where contact_email = #{email} and deleted = 0 limit 1
+    </select>
+
+    <select id="maxCodeSeq" resultType="int">
+        select coalesce(max(cast(substring(code, 5) as unsigned)), 0) from supplier where code like 'SUP-%'
+    </select>
+
+    <update id="updateRating">
+        update supplier set rating_total = #{ratingTotal}, rating_tag = #{ratingTag} where id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        update supplier set status = #{status} where id = #{id}
+    </update>
+
+    <select id="searchCandidates" resultType="Supplier">
+        select distinct s.* from supplier s
+        where s.deleted = 0 and s.status = 'ACTIVE'
+        <if test="categoryCodes != null and categoryCodes.size() > 0">
+            and exists (
+                select 1 from supplier_product p
+                join category c on c.id = p.category_id
+                left join category pc on pc.id = c.parent_id
+                where p.supplier_id = s.id and p.deleted = 0
+                  and (c.code in
+                    <foreach item="code" collection="categoryCodes" open="(" separator="," close=")">#{code}</foreach>
+                    or pc.code in
+                    <foreach item="code" collection="categoryCodes" open="(" separator="," close=")">#{code}</foreach>)
+            )
+        </if>
+        <if test="keywords != null and keywords.size() > 0">
+            and (
+                <foreach item="kw" collection="keywords" separator=" and ">
+                    s.name like concat('%', #{kw}, '%')
+                </foreach>
+                or exists (
+                    select 1 from supplier_product p2
+                    where p2.supplier_id = s.id and p2.deleted = 0
+                    <foreach item="kw" collection="keywords">
+                        and (p2.material_name like concat('%', #{kw}, '%')
+                             or p2.spec like concat('%', #{kw}, '%'))
+                    </foreach>
+                )
+            )
+        </if>
+        order by s.rating_total desc, s.id desc
+        limit #{limit}
+    </select>
+</mapper>

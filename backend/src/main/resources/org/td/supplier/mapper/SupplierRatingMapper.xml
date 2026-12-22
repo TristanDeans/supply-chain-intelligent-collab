@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.td.supplier.mapper.SupplierRatingMapper">
+
+    <insert id="save" parameterType="SupplierRating">
+        insert into supplier_rating(id, supplier_id, qualification_score, performance_score, total_score,
+                                    tag, detail, calculated_at)
+        values(#{id}, #{supplierId}, #{qualificationScore}, #{performanceScore}, #{totalScore},
+               #{tag}, #{detail}, #{calculatedAt})
+    </insert>
+
+    <delete id="remove" parameterType="java.lang.Long">
+        delete from supplier_rating where id = #{id}
+    </delete>
+
+    <update id="update" parameterType="SupplierRating">
+        update supplier_rating
+        set qualification_score = #{qualificationScore},
+            performance_score = #{performanceScore},
+            total_score = #{totalScore},
+            tag = #{tag},
+            detail = #{detail},
+            calculated_at = #{calculatedAt}
+        where id = #{id}
+    </update>
+
+    <select id="loadById" parameterType="java.lang.Long" resultType="SupplierRating">
+        select * from supplier_rating where id = #{id}
+    </select>
+
+    <select id="loadAll" resultType="SupplierRating">
+        select * from supplier_rating order by calculated_at desc
+    </select>
+
+    <select id="queryData" parameterType="BaseQuery" resultType="SupplierRating">
+        select * from supplier_rating order by calculated_at desc limit #{start}, #{pageSize}
+    </select>
+
+    <select id="queryCount" parameterType="BaseQuery" resultType="int">
+        select count(*) from supplier_rating
+    </select>
+
+    <select id="loadLatestBySupplierId" parameterType="java.lang.Long" resultType="SupplierRating">
+        select * from supplier_rating
+        where supplier_id = #{supplierId}
+        order by calculated_at desc, id desc
+        limit 1
+    </select>
+
+    <select id="listBySupplierId" parameterType="java.lang.Long" resultType="SupplierRating">
+        select * from supplier_rating
+        where supplier_id = #{supplierId}
+        order by calculated_at desc, id desc
+    </select>
+
+    <select id="countTradeRecords" parameterType="java.lang.Long" resultType="int">
+        select count(*) from trade_record where supplier_id = #{supplierId}
+    </select>
+
+    <select id="countTradeByType" resultType="int">
+        select count(*) from trade_record where supplier_id = #{supplierId} and record_type = #{recordType}
+    </select>
+</mapper>

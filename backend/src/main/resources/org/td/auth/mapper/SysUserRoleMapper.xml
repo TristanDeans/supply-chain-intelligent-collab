@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.td.auth.mapper.SysUserRoleMapper">
+
+    <insert id="save" parameterType="SysUserRole">
+        insert into sys_user_role(id, user_id, role_id)
+        values(#{id}, #{userId}, #{roleId})
+    </insert>
+
+    <delete id="remove" parameterType="java.lang.Long">
+        delete from sys_user_role where id = #{id}
+    </delete>
+
+    <update id="update" parameterType="SysUserRole">
+        update sys_user_role set user_id = #{userId}, role_id = #{roleId} where id = #{id}
+    </update>
+
+    <select id="loadById" parameterType="java.lang.Long" resultType="SysUserRole">
+        select * from sys_user_role where id = #{id}
+    </select>
+
+    <select id="loadAll" resultType="SysUserRole">
+        select * from sys_user_role
+    </select>
+
+    <select id="queryData" parameterType="org.td.basic.query.BaseQuery" resultType="SysUserRole">
+        select * from sys_user_role order by id limit #{start}, #{pageSize}
+    </select>
+
+    <select id="queryCount" parameterType="org.td.basic.query.BaseQuery" resultType="int">
+        select count(*) from sys_user_role
+    </select>
+
+    <delete id="deleteByUserId" parameterType="java.lang.Long">
+        delete from sys_user_role where user_id = #{userId}
+    </delete>
+
+    <select id="loadRoleIdsByUserId" parameterType="java.lang.Long" resultType="java.lang.Long">
+        select role_id from sys_user_role where user_id = #{userId}
+    </select>
+</mapper>

@@ -1,0 +1,119 @@
+/* ============================================================
+   链枢业务页面通用样式（配合 Art Design Pro 主题 token）
+   ============================================================ */
+
+.page {
+  padding: 16px 0 24px;
+}
+
+.page-card {
+  background: var(--default-box-color);
+  border: 1px solid var(--art-card-border);
+  border-radius: calc(var(--custom-radius, 20px) / 2 + 2px);
+  padding: 20px;
+}
+
+.page-title {
+  margin: 0 0 16px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--art-gray-900);
+}
+
+.section-title {
+  margin: 4px 0 14px;
+  padding-left: 10px;
+  border-left: 3px solid var(--el-color-primary);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--art-gray-900);
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.pager {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+
+.muted {
+  color: var(--art-gray-500);
+  font-size: 12.5px;
+}
+
+.amount {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--art-gray-900);
+}
+
+.pre-wrap {
+  white-space: pre-wrap;
+  word-break: break-all;
+  line-height: 1.75;
+}
+
+/* 表格在卡片中的底色与模板一致 */
+.page-card .el-table {
+  --el-table-bg-color: transparent;
+  --el-table-tr-bg-color: transparent;
+  --el-table-header-bg-color: var(--art-gray-100);
+}
+
+/* ============================================================
+   公开页（供应商注册 / 报价 / 订单确认）
+   ============================================================ */
+.public-page {
+  min-height: 100vh;
+  padding: 40px 16px 56px;
+  box-sizing: border-box;
+  background:
+    radial-gradient(ellipse 55% 42% at 8% 0%, color-mix(in srgb, var(--theme-color, #5d87ff) 14%, transparent), transparent 70%),
+    radial-gradient(ellipse 48% 38% at 100% 100%, color-mix(in srgb, var(--theme-color, #5d87ff) 12%, transparent), transparent 70%),
+    var(--default-bg-color);
+}
+
+.public-card {
+  width: 900px;
+  max-width: 100%;
+  margin: 0 auto 16px;
+  padding: 30px 32px;
+  box-sizing: border-box;
+  background: var(--default-box-color);
+  border: 1px solid var(--art-card-border);
+  border-radius: 16px;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.06);
+}
+
+.dark .public-card {
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.42);
+}
+
+.public-header {
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  text-align: center;
+  border-bottom: 1px solid var(--art-card-border);
+}
+
+.public-header h1 {
+  margin: 0 0 8px;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--art-gray-900);
+}
+
+.public-header p {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--art-gray-600);
+}

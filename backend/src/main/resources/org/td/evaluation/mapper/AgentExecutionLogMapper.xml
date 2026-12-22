@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.td.evaluation.mapper.AgentExecutionLogMapper">
+
+    <insert id="save" parameterType="AgentExecutionLog">
+        insert into agent_execution_log(id, run_id, agent_name, status, input_summary,
+                                       output_summary, duration_ms, error_msg)
+        values(#{id}, #{runId}, #{agentName}, #{status}, #{inputSummary},
+               #{outputSummary}, #{durationMs}, #{errorMsg})
+    </insert>
+
+    <delete id="remove" parameterType="java.lang.Long">
+        delete from agent_execution_log where id = #{id}
+    </delete>
+
+    <update id="update" parameterType="AgentExecutionLog">
+        update agent_execution_log set status = #{status}, output_summary = #{outputSummary}
+        where id = #{id}
+    </update>
+
+    <select id="loadById" parameterType="java.lang.Long" resultType="AgentExecutionLog">
+        select * from agent_execution_log where id = #{id}
+    </select>
+
+    <select id="loadAll" resultType="AgentExecutionLog">
+        select * from agent_execution_log order by id desc
+    </select>
+
+    <select id="queryData" parameterType="BaseQuery" resultType="AgentExecutionLog">
+        select * from agent_execution_log order by id desc limit #{start}, #{pageSize}
+    </select>
+
+    <select id="queryCount" parameterType="BaseQuery" resultType="int">
+        select count(*) from agent_execution_log
+    </select>
+
+    <select id="listByRunId" resultType="AgentExecutionLog">
+        select * from agent_execution_log where run_id = #{runId} order by id
+    </select>
+</mapper>

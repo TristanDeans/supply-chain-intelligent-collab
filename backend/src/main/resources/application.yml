@@ -1,0 +1,114 @@
+server:
+  port: 8080
+  tomcat:
+    # 超限上传时把请求体吞完再响应，避免浏览器只看到连接被重置（前端限制合计 ≤40MB，这里留出余量）
+    max-swallow-size: 64MB
+
+spring:
+  application:
+    name: smart-supply-chain-backend
+  servlet:
+    multipart:
+      # 与供应商入驻业务规则一致：单文件 ≤10MB；请求上限含 multipart 边界开销，故高于业务合计上限 40MB
+      max-file-size: 10MB
+      max-request-size: 50MB
+  datasource:
+    url: jdbc:mysql://localhost:3306/linkshu?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: ${MYSQL_USER:root}
+    password: ${MYSQL_PASSWORD:123456}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:123456}
+      database: 0
+      timeout: 5000
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+          max-wait: 2000
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:guest}
+    virtual-host: /
+    listener:
+      simple:
+        acknowledge-mode: auto
+        prefetch: 1
+  mail:
+    # QQ 邮箱 SMTP：账号与授权码用环境变量 MAIL_USERNAME / MAIL_PASSWORD 注入，不写进代码库
+    host: smtp.qq.com
+    port: 465
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    default-encoding: UTF-8
+    properties:
+      mail:
+        smtp:
+          auth: true
+          ssl:
+            enable: true
+          connectiontimeout: 8000
+          timeout: 8000
+          writetimeout: 8000
+
+mybatis:
+  mapper-locations: classpath:org/td/**/mapper/*Mapper.xml
+  type-aliases-package: org.td.**.domain,org.td.**.query
+  configuration:
+    map-underscore-to-camel-case: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+  group-configs:
+    - group: 'default'
+      paths-to-match: '/**'
+      packages-to-scan:
+        - org.td.auth.controller
+
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+
+td:
+  jwt:
+    # HS256 密钥，必须 >= 32 字节
+    secret: ${TD_JWT_SECRET:linkshu-jwt-secret-2026-change-me-in-production-32bytes}
+    expire-minutes: 120
+  internal-key: ${TD_INTERNAL_KEY:linkshu-internal-key-2026}
+  public-base-url: ${TD_PUBLIC_BASE_URL:http://localhost:5173}
+  ai:
+    base-url: ${TD_AI_BASE_URL:http://localhost:8300}
+    timeout-seconds: 120
+  mail:
+    # 默认关闭：本机启动时若注入了 MAIL_USERNAME/MAIL_PASSWORD，再用 TD_MAIL_ENABLED=true 打开真实投递
+    enabled: ${TD_MAIL_ENABLED:false}
+    from: ${TD_MAIL_FROM:no-reply@linkshu.local}
+  minio:
+    endpoint: ${MINIO_ENDPOINT:http://localhost:9000}
+    access-key: ${MINIO_ACCESS_KEY:minioadmin}
+    secret-key: ${MINIO_SECRET_KEY:minioadmin}
+    bucket: ${MINIO_BUCKET:smart-supply-chain}
+    presign-minutes: 15
+  business:
+    quote-token-hours: 72
+    po-confirm-hours: 12
+    po-remind-hours: 4
+    po-phone-todo-hours: 9
+    po-max-fallback: 3
+    po-second-confirm-amount: 50000
+    scheduler-enabled: ${TD_SCHEDULER_ENABLED:true}
+
+logging:
+  level:
+    org.td: info
+    org.td.auth: debug
